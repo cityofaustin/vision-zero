@@ -102,6 +102,16 @@ def get_person_image_metadata(person_id):
     )
 
 
+def get_person_image_object_key(person_id):
+    """Get the image object key for a person record, or None if there is no
+    such person record or it has no image"""
+    res = make_hasura_request(
+        query=GET_PERSON_IMAGE_METADATA, variables={"person_id": person_id}
+    )
+    person = res["people_by_pk"]
+    return person["image_s3_object_key"] if person else None
+
+
 def get_person_image_url(person_id, s3):
     """Get a presigned S3 download URL for the given person record ID"""
     image_obj_key, _, _ = get_person_image_metadata(person_id)
@@ -296,6 +306,7 @@ def copy_person_image(source_person_id, target_person_id, s3):
     source_obj_key, source_original_filename, source_image_source = (
         get_person_image_metadata(source_person_id)
     )
+    target_original_obj_key = get_person_image_object_key(target_person_id)
 
     if not source_obj_key:
         abort(
@@ -330,6 +341,14 @@ def copy_person_image(source_person_id, target_person_id, s3):
             },
         },
     )
+
+    # delete the target's previous image if its file extension differed, since
+    # the metadata update above no longer references it
+    if target_original_obj_key and target_original_obj_key != target_obj_key:
+        current_app.logger.info(
+            f"Deleting old image: {AWS_S3_BUCKET}/{target_original_obj_key}"
+        )
+        delete_image_from_s3(target_original_obj_key, s3)
 
     return jsonify(success=True), 200
 
