@@ -60,7 +60,6 @@ export async function executeTransfer(config: TransferConfig): Promise<void> {
       crash.recommendation as Recommendation,
       targetCrashId,
       targetRecommendation,
-      userEmail,
       mutations.updateRecommendation,
       mutations.deleteRecommendation
     );
@@ -103,7 +102,6 @@ async function transferRecommendation(
   sourceRec: Recommendation,
   targetCrashId: number,
   targetRec: TargetRecommendation | null,
-  userEmail: string,
   updateRec: MutateFn,
   deleteRec: MutateFn
 ): Promise<void> {
@@ -123,7 +121,7 @@ async function transferRecommendation(
       }));
     await updateRec({
       id: targetRec.id,
-      record: {
+      updates: {
         rec_text: sourceRec.rec_text,
         rec_update: sourceRec.rec_update,
         recommendation_status_id: sourceRec.recommendation_status_id,
@@ -135,7 +133,7 @@ async function transferRecommendation(
   } else {
     await updateRec({
       id: sourceRec.id,
-      record: { crash_pk: targetCrashId },
+      updates: { crash_pk: targetCrashId },
       partnerPksToDelete: [],
       partnersToAdd: [],
     });
