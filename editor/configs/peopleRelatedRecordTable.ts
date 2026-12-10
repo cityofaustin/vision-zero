@@ -15,4 +15,9 @@ export const peopleRelatedRecordCols = [
   ALL_PEOPLE_COLUMNS.drvr_zip,
   ALL_PEOPLE_COLUMNS.prsn_exp_homelessness,
   ALL_PEOPLE_COLUMNS.prsn_last_name,
+  ALL_PEOPLE_COLUMNS.alc_specimen_type,
+  ALL_PEOPLE_COLUMNS.alc_substnc_tst_result,
+  ALL_PEOPLE_COLUMNS.prsn_bac_test_rslt,
+  ALL_PEOPLE_COLUMNS.drug_specimen_type,
+  ALL_PEOPLE_COLUMNS.drug_substnc_tst_result,
 ];

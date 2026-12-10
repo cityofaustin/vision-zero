@@ -231,6 +231,27 @@ export const GET_CRASH = gql`
         prsn_rest_id
         prsn_taken_to
         prsn_taken_by
+        prsn_alc_spec_type_id
+        alc_specimen_type {
+          id
+          label
+        }
+        prsn_alc_rslt_id
+        alc_substnc_tst_result {
+          id
+          label
+        }
+        prsn_bac_test_rslt
+        prsn_drg_spec_type_id
+        drug_specimen_type {
+          id
+          label
+        }
+        prsn_drg_rslt_id
+        drug_substnc_tst_result {
+          id
+          label
+        }
         rest {
           id
           label
