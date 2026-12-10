@@ -2,12 +2,15 @@ import { Crash } from "@/types/crashes";
 import { LookupTableOption } from "./relationships";
 import { Unit } from "@/types/unit";
 
-
 export type PeopleListRow = {
   crash_pk: number;
   crash_timestamp: string;
   drvr_city_name: string | null;
   drvr_ethncty?: LookupTableOption;
+  alc_specimen_type?: LookupTableOption;
+  alc_substnc_tst_result?: LookupTableOption;
+  drug_specimen_type?: LookupTableOption;
+  drug_substnc_tst_result?: LookupTableOption;
   prsn_ethnicity_id: number | null;
   drvr_zip: string | null;
   gndr?: LookupTableOption;
@@ -32,5 +35,10 @@ export type PeopleListRow = {
   crash?: Crash;
   occpnt_pos?: LookupTableOption;
   prsn_occpnt_pos_id: number | null;
+  prsn_alc_spec_type_id: number | null;
+  prsn_alc_rslt_id: number | null;
+  prsn_bac_test_rslt: string | null;
+  prsn_drg_spec_type_id: number | null;
+  prsn_drg_rslt_id: number | null;
   rest?: LookupTableOption;
 };
