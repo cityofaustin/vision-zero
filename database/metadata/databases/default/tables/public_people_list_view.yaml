@@ -2,6 +2,24 @@ table:
   name: people_list_view
   schema: public
 object_relationships:
+  - name: alc_specimen_type
+    using:
+      manual_configuration:
+        column_mapping:
+          prsn_alc_spec_type_id: id
+        insertion_order: null
+        remote_table:
+          name: specimen_type
+          schema: lookups
+  - name: alc_substnc_tst_result
+    using:
+      manual_configuration:
+        column_mapping:
+          prsn_alc_rslt_id: id
+        insertion_order: null
+        remote_table:
+          name: substnc_tst_result
+          schema: lookups
   - name: crash
     using:
       manual_configuration:
@@ -11,6 +29,24 @@ object_relationships:
         remote_table:
           name: crashes
           schema: public
+  - name: drug_specimen_type
+    using:
+      manual_configuration:
+        column_mapping:
+          prsn_drg_spec_type_id: id
+        insertion_order: null
+        remote_table:
+          name: specimen_type
+          schema: lookups
+  - name: drug_substnc_tst_result
+    using:
+      manual_configuration:
+        column_mapping:
+          prsn_drg_rslt_id: id
+        insertion_order: null
+        remote_table:
+          name: substnc_tst_result
+          schema: lookups
   - name: drvr_ethncty
     using:
       manual_configuration:
