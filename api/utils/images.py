@@ -308,6 +308,8 @@ def copy_person_image(source_person_id, target_person_id, s3):
     ext = source_obj_key.rsplit(".", 1)[-1]
     target_obj_key = f"{AWS_S3_PERSON_IMAGE_LOCATION}/{target_person_id}.{ext}"
 
+    target_original_obj_key, _, _ = get_person_image_metadata(target_person_id)
+
     try:
         s3.copy_object(
             Bucket=AWS_S3_BUCKET,
@@ -330,6 +332,11 @@ def copy_person_image(source_person_id, target_person_id, s3):
             },
         },
     )
+
+    # delete the target's previous image if its file extension differed, since
+    # the metadata update above no longer references it
+    if target_original_obj_key and target_original_obj_key != target_obj_key:
+        delete_image_from_s3(target_original_obj_key, s3)
 
     return jsonify(success=True), 200
 

@@ -264,6 +264,53 @@ def test_copy_person_image(
     assert "url" in res.json()
 
 
+def test_copy_person_image_replaces_target_image_of_different_format(
+    api_base_url,
+    test_person_id,
+    test_target_person_id,
+    editor_user_headers,
+    test_image_jpg,
+    test_image_png,
+    cleanup_person_image,
+    cleanup_target_person_image,
+):
+    """Test that copying over a target image of a different file format removes
+    the target's previous image from S3."""
+    source_url = f"{api_base_url}/images/person/{test_person_id}"
+    target_url = f"{api_base_url}/images/person/{test_target_person_id}"
+
+    # Give the target person a PNG
+    files = {"file": test_image_png}
+    data = {"image_source": "png_source"}
+    res = requests.put(target_url, files=files, headers=editor_user_headers, data=data)
+    assert res.status_code == 201
+
+    # Hold on to a download URL for the target's PNG
+    res = requests.get(target_url, headers=editor_user_headers)
+    assert res.status_code == 200
+    presigned_url_png = res.json()["url"]
+
+    # Give the source person a JPEG
+    files = {"file": test_image_jpg}
+    data = {"image_source": "jpeg_source"}
+    res = requests.put(source_url, files=files, headers=editor_user_headers, data=data)
+    assert res.status_code == 201
+
+    # Copy the JPEG onto the target person
+    copy_url = f"{api_base_url}/images/person/{test_person_id}/copy/{test_target_person_id}"
+    res = requests.post(copy_url, headers=editor_user_headers)
+    assert res.status_code == 200
+    assert res.json()["success"] is True
+
+    # The target's new image is accessible
+    res = requests.get(target_url, headers=editor_user_headers)
+    assert res.status_code == 200
+
+    # And the target's old PNG is gone
+    s3_res = requests.get(presigned_url_png)
+    assert s3_res.status_code == 404
+
+
 def test_readonly_user_cannot_copy_person_image(
     api_base_url,
     test_person_id,
