@@ -1,0 +1,10 @@
+table:
+  name: cad_event_incidents
+  schema: public
+object_relationships:
+  - name: cad_event
+    using:
+      foreign_key_constraint_on: cad_event_id
+  - name: cad_incident
+    using:
+      foreign_key_constraint_on: cad_incident_id

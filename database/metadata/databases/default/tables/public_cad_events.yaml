@@ -1,0 +1,22 @@
+table:
+  name: cad_events
+  schema: public
+object_relationships:
+  - name: location
+    using:
+      foreign_key_constraint_on: location_id
+array_relationships:
+  - name: cad_event_crashes
+    using:
+      foreign_key_constraint_on:
+        column: cad_event_id
+        table:
+          name: cad_event_crashes
+          schema: public
+  - name: cad_event_incidents
+    using:
+      foreign_key_constraint_on:
+        column: cad_event_id
+        table:
+          name: cad_event_incidents
+          schema: public
