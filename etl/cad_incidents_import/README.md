@@ -21,7 +21,7 @@ Data is imported into our database via a two step process:
 
 This shared network drive is mounted to our on-prem ETL server at `/mnt/vision_zero_cad`, and the scripts in this repo can be configured to use that mount path or a local file as needed (see **Local Development**).
 
-Once data has been imported, a third script, `incident_linker.py` is used to group incidents based on their time and location.
+Once data has been imported, a third script, `link_incidents.py`, groups incidents into events and matches each event to its crash reports. See [`link_incidents.py`](#link_incidentspy).
 
 ## Daily extract files
 
@@ -72,6 +72,33 @@ docker compose -f docker-compose.yml -f docker-compose.local.yml run import inci
 - `--archive`: Move each processed file to the S3 bucket's `/archive` directory
 - `--local-files`: Process files from local `COACD_MOUNT_PATH` directory instead of AWS S3
 
+### `link_incidents.py`
+
+Groups CAD incidents that describe the same event, and matches each event to its crash reports. Results are saved in `cad_events`, `cad_event_incidents` and `cad_event_crashes`. These tables hold calculated results only: don't edit them by hand.
+
+```shell
+docker compose -f docker-compose.yml -f docker-compose.local.yml run import link_incidents.py
+```
+
+- `--days`: How many days back to recalculate. Defaults to 730, because crash reports can arrive long after a crash
+- `--rebuild`: Recalculate all years since 2016, one at a time
+- `--dry-run`: Log yearly counts and what would be saved without actually saving it
+
+Only differences are saved, so it is safe to run again. Without `--rebuild`, the script stops without saving if the counts for a past year change by more than 5%.
+
+Use `--rebuild` for the first load, and after:
+
+- changing the rules in `utils/events.py`
+- changing location polygons and backfilling `cad_incidents.location_id`
+- importing old CAD files
+- adding or correcting a crash report from before the last 730 days
+
+Run the tests with:
+
+```shell
+docker compose -f docker-compose.yml -f docker-compose.local.yml run import -m unittest
+```
+
 ## Production run
 
 In production, ensure the env var for `BUCKET_ENV` is set to `prod`, and the
@@ -85,6 +112,10 @@ python incidents_to_s3.py --remove
 
 ```shell
 python incidents_import.py --archive
+```
+
+```shell
+python link_incidents.py
 ```
 
 ## Deployment + CI
